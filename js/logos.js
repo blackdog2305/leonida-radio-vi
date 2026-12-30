@@ -245,3 +245,32 @@ export function renderStationLogoSvg(station, { compact = false } = {}) {
     }
   </svg>`;
 }
+
+const FULL_BLEED_IDS = new Set(['thrillbilly_mud_club']);
+const FRAMED_SQUARE_IDS = new Set(['the_vault', 'sniper_la_perle']);
+const LIGHT_BACKING_IDS = new Set(['symphony_fm', 'worldwide_fm', 'afrobank_fm']);
+
+export function renderStationLogo(station, { compact = false } = {}) {
+  const p = station.accentPrimary || '#FF3366';
+  const s = station.accentSecondary || '#FFB020';
+  const isFullBleed = FULL_BLEED_IDS.has(station.id);
+  const isFramed = FRAMED_SQUARE_IDS.has(station.id);
+  const isLight = LIGHT_BACKING_IDS.has(station.id);
+  const classes = [
+    'station-medallion',
+    compact ? 'is-compact' : '',
+    isLight ? 'is-light-backing' : '',
+    isFullBleed ? 'is-full-bleed' : '',
+    isFramed ? 'is-framed-square' : ''
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const imgClass = isFullBleed ? 'is-cover' : isFramed ? 'is-framed' : 'is-contain';
+  const src = `./assets/logos/${encodeURIComponent(station.id)}.webp`;
+  const alt = `${station.name} (${station.frequency})`;
+
+  return `<div class="${classes}" data-station-id="${escXml(station.id)}" data-compact="${compact ? '1' : '0'}" style="--m-accent-1:${p};--m-accent-2:${s};">
+    <img class="station-logo-img ${imgClass}" src="${src}" alt="${escXml(alt)}" loading="${compact ? 'lazy' : 'eager'}" decoding="async" draggable="false" />
+  </div>`;
+}
+

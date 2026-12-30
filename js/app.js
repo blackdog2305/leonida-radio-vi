@@ -1,4 +1,4 @@
-import { renderStationLogoSvg } from './logos.js';
+import { renderStationLogo, renderStationLogoSvg } from './logos.js';
 import { RadioBroadcastClock } from './radio-clock.js';
 import { fmStaticSfx } from './static-sfx.js';
 import { YouTubeRadioPlayer, updateMediaSession } from './player.js';
@@ -193,9 +193,9 @@ function renderCarousel() {
   const cur = state.stations[state.stationIndex];
   const next = state.stations[(state.stationIndex + 1) % n];
 
-  ui.slotPrev.innerHTML = renderStationLogoSvg(prev);
-  ui.slotCurrent.innerHTML = renderStationLogoSvg(cur);
-  ui.slotNext.innerHTML = renderStationLogoSvg(next);
+  ui.slotPrev.innerHTML = renderStationLogo(prev);
+  ui.slotCurrent.innerHTML = renderStationLogo(cur);
+  ui.slotNext.innerHTML = renderStationLogo(next);
 
   ui.stationName.textContent = cur.name;
   ui.stationSub.textContent = `${cur.frequency} · ${cur.genre} · ${cur.hosts}`;
@@ -309,7 +309,7 @@ function buildStationGrid(targetContainer, onPicked) {
     tile.className = `station-tile${idx === state.stationIndex ? ' active' : ''}`;
     tile.style.setProperty('--tile-accent', st.accentPrimary);
     tile.innerHTML = `
-      <div class="tile-logo">${renderStationLogoSvg(st, { compact: true })}</div>
+      <div class="tile-logo">${renderStationLogo(st, { compact: true })}</div>
       <div class="tile-info">
         <div class="tile-name">${st.name}</div>
         <div class="tile-meta">${st.frequency} · ${st.tracks.length} faixas</div>
@@ -986,6 +986,23 @@ function bindEvents() {
 }
 
 async function init() {
+  document.addEventListener(
+    'error',
+    (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLImageElement) || !target.classList.contains('station-logo-img')) return;
+      const medallion = target.closest('.station-medallion');
+      if (!medallion) return;
+      const stationId = medallion.dataset.stationId;
+      const compact = medallion.dataset.compact === '1';
+      const st = state.stations.find((s) => s.id === stationId);
+      if (st) {
+        medallion.outerHTML = renderStationLogoSvg(st, { compact });
+      }
+    },
+    true
+  );
+
   loadPrefs();
   bindEvents();
   attachCarouselSwipe();
